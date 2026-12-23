@@ -153,7 +153,7 @@ Avoid adding technologies just because you know them.
 
 ---
 
-## Explain Data Flow
+## Explain Data Flow (Optional)
 
 Walk through one request step by step.
 
