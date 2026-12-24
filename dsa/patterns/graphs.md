@@ -179,6 +179,73 @@ The first time BFS discovers 5, it has found a shortest route, **0 → 2 → 5**
 
 A traversal from one starting node reaches only its connected component. If a fifth person has no friends, starting at 0 will never visit them.
 
+## 7. Grid Traversal
+
+### Core Idea
+
+A 2D grid can be treated as a graph where each cell represents a node and adjacent cells represent its neighbours.
+
+There is no need to construct an adjacency list because neighbours can be calculated directly using coordinates.
+
+### Traversing Neighbours
+
+For a cell at position (r, c):
+
+- Up: (r - 1, c)
+- Down: (r + 1, c)
+- Left: (r, c - 1)
+- Right: (r, c + 1)
+
+Diagonal traversal depends on the problem constraints.
+
+### Base Cases
+
+Stop exploring a cell when:
+
+- It is outside the grid boundaries.
+- It is already visited.
+- It does not satisfy the traversal condition.
+
+### Flood Fill
+
+Flood fill is a technique used to explore and mark an entire connected region using DFS or BFS.
+
+Starting from one valid cell, recursively or iteratively visit all connected valid neighbouring cells.
+
+### Connected Components
+
+A connected component is a group of nodes reachable from one another.
+
+To count connected components:
+
+1. Iterate through every cell in the grid.
+2. Whenever an unvisited valid cell is found, increment the counter.
+3. Perform DFS or BFS to mark the entire connected component as visited.
+4. Continue traversing the grid.
+
+### In-Place Visited Marking
+
+Instead of maintaining an additional visited Set, modify the original grid to mark cells as visited when input modification is allowed.
+
+Example: grid[r][c] = "#"
+
+Always mark a cell before exploring its neighbours to prevent repeated traversal.
+
+### DFS vs Backtracking
+
+- DFS Traversal: Keep cells marked as visited to avoid processing them again.
+- Backtracking: Restore visited cells when returning so they can be reused in other possible paths.
+
+### Complexity
+
+Time: O(m × n), where m is the number of rows and n is the number of columns, assuming each cell is processed once with a constant number of neighbours.
+
+Space: O(m × n) in the worst case due to the recursion stack or BFS queue.
+
+### Takeaway
+
+Whenever a problem involves exploring connected regions in a matrix, consider treating the grid as a graph and applying DFS or BFS.
+
 ## Quick revision
 
 | Question | Answer |
