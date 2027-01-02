@@ -255,3 +255,173 @@ Whenever a problem involves exploring connected regions in a matrix, consider tr
 | When do I use BFS? | To explore by level or find the fewest equal-cost steps. |
 | Can both check reachability? | Yes. Both visit every node reachable from the start. |
 | Will the exact visit order always be the same? | It depends on the order of neighbours in each list. |
+
+---
+
+## Union-Find (Disjoint Set Union)
+
+Union-Find (DSU) is a data structure used to manage groups of connected nodes.
+
+### When to Use
+
+- Detecting cycles in undirected graphs.
+- Checking whether two nodes are connected.
+- Finding and merging connected components.
+- Finding redundant connections.
+
+Unlike DFS/BFS, Union-Find focuses on connectivity rather than traversing actual paths.
+
+### 1. Initialization
+
+Initially, every node is its own parent and belongs to a group of size 1.
+
+```js
+const parent = [];
+const size = [];
+
+for (let i = 0; i <= n; i++) {
+    parent.push(i);
+    size.push(1);
+}
+```
+
+For 4 nodes:
+
+```js
+parent = [0, 1, 2, 3, 4];
+size   = [1, 1, 1, 1, 1];
+```
+
+- parent[node]: Parent of the node.
+- size[root]: Number of nodes in the group.
+- A node is a root when parent[node] === node.
+- Index 0 is unused for 1-indexed nodes.
+
+### 2. Find (with Path Compression)
+
+Find returns the root of the group containing a node.
+
+If two nodes have the same root, they are connected.
+
+Path Compression updates every encountered node's parent to directly point to the root while returning from recursion.
+
+```js
+function find(node) {
+    if (parent[node] === node) {
+        return node;
+    }
+
+    parent[node] = find(parent[node]);
+
+    return parent[node];
+}
+```
+
+Before calling find(1):
+
+    1 → 2 → 3 → 4
+
+After calling find(1):
+
+    1 → 4
+    2 → 4
+    3 → 4
+
+```js
+// Before
+parent = [0, 2, 3, 4, 4];
+
+// After
+parent = [0, 4, 4, 4, 4];
+```
+
+Benefit: Avoids repeatedly travelling through deep trees.
+
+### 3. Union (with Union by Size)
+
+Union merges two separate groups.
+
+Steps:
+
+1. Find the roots of both nodes.
+2. If both roots are equal, the nodes are already connected.
+3. Otherwise, attach the smaller group to the larger group.
+4. Update the larger group's size.
+
+```js
+function union(u, v) {
+    const rootU = find(u);
+    const rootV = find(v);
+
+    if (rootU === rootV) return false;
+
+    if (size[rootU] < size[rootV]) {
+        parent[rootU] = rootV;
+        size[rootV] += size[rootU];
+    } else {
+        parent[rootV] = rootU;
+        size[rootU] += size[rootV];
+    }
+
+    return true;
+}
+```
+
+Return values:
+
+- true: Groups were successfully merged.
+- false: Nodes were already connected.
+
+Always attach the smaller group to the larger group to keep the tree shallow(less tree depth).
+
+Only the size stored at a root needs to be accurate.
+
+### 4. Cycle Detection
+
+Adding an edge between two already connected nodes creates a cycle in an undirected graph.
+
+```js
+for (const [u, v] of edges) {
+    if (!union(u, v)) {
+        // Cycle detected
+        return [u, v];
+    }
+}
+```
+
+Example:
+
+```js
+edges = [[1,2], [1,3], [3,4], [2,4]];
+```
+
+| Edge  | Roots | Action         |
+|-------|-------|----------------|
+| [1,2] | 1, 2  | Merge          |
+| [1,3] | 1, 3  | Merge          |
+| [3,4] | 1, 4  | Merge          |
+| [2,4] | 1, 1  | Cycle detected |
+
+### 5. Complexity
+
+With Path Compression and Union by Size:
+
+- Find: O(α(n)) amortized
+- Union: O(α(n)) amortized
+- Processing E edges: O(V + E × α(V))
+- Space: O(V)
+
+α(n) is the inverse Ackermann function, which grows extremely slowly.
+
+Find and union are practically constant-time operations.
+
+### Quick Revision
+
+- Find → Find the representative of a group.
+- Union → Merge two groups.
+- Path Compression → Flatten the tree during find.
+- Union by Size → Keep the tree shallow during union.
+- Same root → Already connected.
+- Different roots → Can be merged.
+
+Remember: Find the roots, compare them, and merge if different.
